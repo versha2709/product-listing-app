@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material';
-import { fetchProducts, useAsync } from '../api.js';
+import { errorMessage, useGetProductsQuery } from '../store/productsApi.js';
 import Filters from '../components/Filters.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Pagination from '../components/Pagination.jsx';
@@ -31,7 +31,7 @@ export default function ListingPage() {
     setParams(p);
   };
 
-  const { data: products, loading, error, retry } = useAsync((s) => fetchProducts(category, s), [category]);
+const { currentData: products, isFetching: loading, isError, error, refetch: retry } = useGetProductsQuery(category);
 
   const brands = useMemo(() => [...new Set((products || []).map((p) => p.brand).filter(Boolean))].sort(), [products]);
 

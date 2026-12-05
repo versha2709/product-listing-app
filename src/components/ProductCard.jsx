@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { Box, Button, Card, CardActionArea, CardActions, CardContent, CardMedia, Rating, Typography } from '@mui/material';
-import { useCart } from '../context/CartContext.jsx';
+import { addItem, selectItemQty, setQty } from '../store/cartSlice.js';
 
 export default function ProductCard({ product }) {
   const { pathname, search } = useLocation();
-  const { items, add, setQty } = useCart();
-  const qty = items.find((i) => i.id === product.id)?.qty || 0;
+  const dispatch = useDispatch();
+  const qty = useSelector(selectItemQty(product.id));
 
   return (
     <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column', transition: 'box-shadow .2s, transform .2s', '&:hover': { boxShadow: 6, transform: 'translateY(-3px)' } }}>
@@ -26,14 +27,14 @@ export default function ProductCard({ product }) {
 
       <CardActions sx={{ px: 2, pb: 2, pt: 0 }}>
         {qty === 0 ? (
-          <Button fullWidth variant="contained" color="secondary" disableElevation onClick={() => add(product)}>
+          <Button fullWidth variant="contained" color="secondary" disableElevation onClick={() => dispatch(addItem({ product }))}>
             Add to cart
           </Button>
         ) : (
           <Box sx={{ width: '100%', height: 36.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid', borderColor: 'secondary.main', borderRadius: 1 }}>
-            <Button color="secondary" sx={{ minWidth: 52, height: '100%', fontSize: 20 }} aria-label="Decrease quantity" onClick={() => setQty(product.id, qty - 1)}>−</Button>
+            <Button color="secondary" sx={{ minWidth: 52, height: '100%', fontSize: 20 }} aria-label="Decrease quantity" onClick={() => dispatch(setQty({ id: product.id, qty: qty - 1 }))}>−</Button>
             <Typography fontWeight={700}>{qty}</Typography>
-            <Button color="secondary" sx={{ minWidth: 52, height: '100%', fontSize: 20 }} aria-label="Increase quantity" onClick={() => setQty(product.id, qty + 1)}>+</Button>
+            <Button color="secondary" sx={{ minWidth: 52, height: '100%', fontSize: 20 }} aria-label="Increase quantity" onClick={() => dispatch(setQty({ id: product.id, qty: qty + 1 }))}>+</Button>
           </Box>
         )}
       </CardActions>

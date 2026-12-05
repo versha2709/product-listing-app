@@ -1,7 +1,10 @@
+import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Box, Button, Divider, Drawer, IconButton, Snackbar, Typography } from '@mui/material';
-import { useCart } from '../context/CartContext.jsx';
+import {
+  clearCart, removeItem, selectCartCount, selectCartItems, selectCartTotal, setCartOpen, setQty, setToast,
+} from '../store/cartSlice.js';
 
-function QtyStepper({ value, onChange }) {
+export function QtyStepper({ value, onChange }) {
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', border: 1, borderColor: 'divider', borderRadius: 1 }}>
       <IconButton size="small" aria-label="Decrease quantity" onClick={() => onChange(value - 1)}>−</IconButton>
@@ -11,23 +14,27 @@ function QtyStepper({ value, onChange }) {
   );
 }
 
-export { QtyStepper };
-
 export default function CartDrawer() {
-  const { items, open, setOpen, toast, setToast, setQty, remove, clear, count, total } = useCart();
+  const dispatch = useDispatch();
+  const items = useSelector(selectCartItems);
+  const count = useSelector(selectCartCount);
+  const total = useSelector(selectCartTotal);
+  const open = useSelector((s) => s.cart.open);
+  const toast = useSelector((s) => s.cart.toast);
 
+  const close = () => dispatch(setCartOpen(false));
   const checkout = () => {
-    clear();
-    setOpen(false);
-    setToast('Order placed (demo only)');
+    dispatch(clearCart());
+    close();
+    dispatch(setToast('Order placed (demo only)'));
   };
 
   return (
     <>
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { sx: { width: { xs: '100%', sm: 400 }, display: 'flex' } } }}>
+      <Drawer anchor="right" open={open} onClose={close} slotProps={{ paper: { sx: { width: { xs: '100%', sm: 400 }, display: 'flex' } } }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="h6" fontWeight={700}>Your cart ({count})</Typography>
-          <Button color="inherit" onClick={() => setOpen(false)}>Close ✕</Button>
+          <Button color="inherit" onClick={close}>Close ✕</Button>
         </Box>
         <Divider />
 
@@ -45,8 +52,8 @@ export default function CartDrawer() {
                   <Typography variant="subtitle2" noWrap title={i.title}>{i.title}</Typography>
                   <Typography fontWeight={700}>${(i.price * i.qty).toFixed(2)}</Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                    <QtyStepper value={i.qty} onChange={(q) => setQty(i.id, q)} />
-                    <Button size="small" color="error" onClick={() => remove(i.id)}>Remove</Button>
+                    <QtyStepper value={i.qty} onChange={(q) => dispatch(setQty({ id: i.id, qty: q }))} />
+                    <Button size="small" color="error" onClick={() => dispatch(removeItem(i.id))}>Remove</Button>
                   </Box>
                 </Box>
               </Box>
@@ -61,13 +68,13 @@ export default function CartDrawer() {
               <Typography variant="h6" fontWeight={700}>${total.toFixed(2)}</Typography>
             </Box>
             <Button fullWidth variant="contained" color="secondary" size="large" onClick={checkout}>Checkout</Button>
-            <Button fullWidth color="inherit" sx={{ mt: 1 }} onClick={clear}>Clear cart</Button>
+            <Button fullWidth color="inherit" sx={{ mt: 1 }} onClick={() => dispatch(clearCart())}>Clear cart</Button>
           </Box>
         )}
       </Drawer>
 
-      <Snackbar open={Boolean(toast)} autoHideDuration={2500} onClose={() => setToast('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-        <Alert severity="success" variant="filled" onClose={() => setToast('')}>{toast}</Alert>
+      <Snackbar open={Boolean(toast)} autoHideDuration={2500} onClose={() => dispatch(setToast(''))} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity="success" variant="filled" onClose={() => dispatch(setToast(''))}>{toast}</Alert>
       </Snackbar>
     </>
   );

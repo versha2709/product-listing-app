@@ -1,14 +1,16 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { AppBar, Badge, Box, Button, Container, Toolbar, Typography } from '@mui/material';
 import ListingPage from './pages/ListingPage.jsx';
 import DetailPage from './pages/DetailPage.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
-import { useCart } from './context/CartContext.jsx';
+import { selectCartCount, setCartOpen } from './store/cartSlice.js';
 
 const pagePadding = { px: { xs: 2, md: 4 } };
 
 export default function App() {
-  const { count, setOpen } = useCart();
+  const dispatch = useDispatch();
+  const count = useSelector(selectCartCount);
   return (
     <>
       <AppBar position="sticky">
@@ -18,7 +20,7 @@ export default function App() {
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
           <Badge badgeContent={count} color="secondary" showZero={false} overlap="rectangular">
-            <Button color="inherit" onClick={() => setOpen(true)} aria-label={`Open cart, ${count} items`}>🛒 Cart</Button>
+            <Button color="inherit" onClick={() => dispatch(setCartOpen(true))} aria-label={`Open cart, ${count} items`}>🛒 Cart</Button>
           </Badge>
         </Toolbar>
       </AppBar>

@@ -1,6 +1,5 @@
 import { Alert, Box, Button, Checkbox, Divider, FormControlLabel, MenuItem, Paper, Select, TextField, Typography } from '@mui/material';
-import { fetchCategories, useAsync } from '../api.js';
-
+import { useGetCategoriesQuery } from '../store/productsApi.js';
 const label = (c) => (typeof c === 'string' ? c : c.name);
 const slug = (c) => (typeof c === 'string' ? c : c.slug);
 
@@ -12,8 +11,7 @@ const Section = ({ title, children, ...rest }) => (
 );
 
 export default function Filters({ category, min, max, brands, selectedBrands, onChange, onClear }) {
-  const { data: categories, error } = useAsync((s) => fetchCategories(s), []);
-
+const { data: categories, error } = useGetCategoriesQuery();
   const toggleBrand = (b) =>
     onChange({ brands: selectedBrands.includes(b) ? selectedBrands.filter((x) => x !== b) : [...selectedBrands, b] });
 
